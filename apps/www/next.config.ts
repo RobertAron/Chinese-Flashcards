@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   pageExtensions: process.env.NODE_ENV === "development" ? ["dev.tsx", "dev.ts", "tsx", "ts"] : undefined,
   experimental: {
     agentUpgrade: "latest",
+    requestInsights: true,
   },
 };
 

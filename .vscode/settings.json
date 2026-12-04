@@ -13,6 +13,4 @@
     "**/node_modules/**": true,
     "**/.vscode/**": true
   },
-  "prisma.pinToPrisma6": true,
-  "js/ts.tsdk.path": "./node_modules/typescript/lib"
 }
