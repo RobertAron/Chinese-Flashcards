@@ -47,8 +47,8 @@ export function Link({
   children,
   replace,
   scroll,
-  // Let Next.js prefetch by default: with partialPrefetching it fetches one reusable
-  // shell per route (not one request per link), which is what makes navigations instant.
+  // Default ("auto"): with partialPrefetching, links in the viewport load one reusable
+  // App Shell per route (not one request per link), which is what makes navigations instant.
   prefetch,
   ref: incomingRef,
   ...rest
@@ -57,12 +57,18 @@ export function Link({
   const { triggerLoading } = useLoadingProvider();
   const ref = useRef<HTMLAnchorElement>(null);
   const mergedRef = useMemo(() => mergeRefs(incomingRef, ref), [incomingRef]);
+  const url = typeof href === "string" ? href : formatUrl(href);
+  const prefetchOnIntent = prefetch !== false;
   const { hoverProps, isHovered } = useHover({});
-  const { pressProps, isPressed } = usePress({ ref });
-  if (isHovered || isPressed) router.prefetch(href.toString());
+  const { pressProps, isPressed } = usePress({
+    ref,
+    onPressStart: () => {
+      if (prefetchOnIntent) router.prefetch(url, { kind: "full" });
+    },
+  });
+  const prefetchKind = prefetch ?? (prefetchOnIntent && (isHovered || isPressed) ? true : "auto");
   const onClick = (e: React.MouseEvent) => {
     if (isModifiedEvent(e)) return;
-    const url = typeof href === "string" ? href : formatUrl(href);
     e.preventDefault();
     startTransition(() => {
       triggerLoading();
@@ -87,7 +93,7 @@ export function Link({
       {...props}
       data-pressed={isPressed || undefined}
       data-hovered={isHovered || undefined}
-      prefetch={prefetch}
+      prefetch={prefetchKind}
       ref={mergedRef}
     >
       {children}

@@ -7,7 +7,7 @@ import { Skeleton } from "vocab-ui/Skeleton";
 import { TextField } from "vocab-ui/TextField";
 import { WordOutline } from "@/components/challenges/WordOutline";
 import { wordToAudioSource } from "@/utils/idToAudioSource";
-import type { Words } from "./page";
+import { type WordTuple, wordFromTuple } from "./tupleUtils/wordTuple";
 
 const stripPinyinTones = (input: string) =>
   input
@@ -18,7 +18,11 @@ const stripPinyinTones = (input: string) =>
 
 const hskRank = (hskLevel: string | null) => (hskLevel === null ? 8 : Number(hskLevel.slice(3)) || 8);
 
-/** 0 = the query is exactly this word, 1 = the word starts with the query, 2 = fuzzy match. */
+/**
+ * 0 = the query is exactly this word, 1 = the word contains the query's characters or starts with
+ * its pinyin, 2 = fuzzy match. Pinyin needs the prefix check (fuzzy "hao" also finds "zhao"), but a
+ * character anywhere in a word is as good a match as at its start, so HSK level orders those.
+ */
 function matchTier(
   word: { characters: string; pinyin: string; toneless: string; meaning: string },
   q: string,
@@ -28,7 +32,7 @@ function matchTier(
   const toneless = word.toneless.toLowerCase();
   if (word.characters === q || pinyin === q || toneless === qToneless) return 0;
   if (
-    word.characters.startsWith(q) ||
+    word.characters.includes(q) ||
     pinyin.startsWith(q) ||
     toneless.startsWith(qToneless) ||
     word.meaning.toLowerCase() === q
@@ -37,7 +41,7 @@ function matchTier(
   return 2;
 }
 
-export function SearchPage({ words }: { words: Promise<Words> }) {
+export function SearchPage({ words }: { words: Promise<WordTuple[]> }) {
   const [input, setInput] = useState("");
   // Searching every word takes tens of milliseconds, so let the text field update first and the results catch up.
   const deferredInput = useDeferredValue(input);
@@ -87,17 +91,21 @@ function SearchResults({
   input,
   hskLevels,
 }: {
-  words: Promise<Words>;
+  words: Promise<WordTuple[]>;
   input: string;
   hskLevels: ReadonlySet<HskFilterLevel>;
 }) {
-  const words = use(wordsPromise);
+  const wordTuples = use(wordsPromise);
+  const words = useMemo(
+    () =>
+      wordTuples.map((tuple, index) => {
+        const word = wordFromTuple(tuple, index);
+        return { ...word, toneless: stripPinyinTones(word.pinyin) };
+      }),
+    [wordTuples],
+  );
   const fuseWords = useMemo(() => {
-    const withToneless = words.map((ele) => ({
-      ...ele,
-      toneless: stripPinyinTones(ele.pinyin),
-    }));
-    return new Fuse(withToneless, {
+    return new Fuse(words, {
       distance: 0.4,
       threshold: 0.1, // lower = stricter, higher = fuzzier
       minMatchCharLength: 1,
@@ -126,7 +134,7 @@ function SearchResults({
             // so common words float to the top unless a rarer word is a clearly better match.
             cost: (result.score ?? 0) / 0.1 + hskRank(result.item.hskLevel) * 0.25,
           }))
-          .sort((a, b) => a.tier - b.tier || a.cost - b.cost || a.item.frequencyRank - b.item.frequencyRank)
+          .sort((a, b) => a.tier - b.tier || a.cost - b.cost || a.item.frequencyOrder - b.item.frequencyOrder)
           .map((ele) => ele.item);
   const visibleWords = matchingWords.filter((word) => hskLevels.has(word.hskLevel ?? "none"));
   return (
@@ -146,7 +154,6 @@ function SearchResults({
               ...word,
               emojiChallenge: null,
               meaning: word.canonicalWord?.meaning ?? word.meaning,
-              canonicalWord: word.canonicalWord ?? null,
             }}
             key={word.id}
           />

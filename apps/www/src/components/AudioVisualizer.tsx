@@ -172,24 +172,46 @@ export const LiveAudioVisualizer = ({
 
   const processFrequencyData = useCallback((data: Uint8Array): void => {
     if (!canvasRef.current) return;
-    if (Math.max(...data) === 0) draw([], canvasRef.current);
+    // Quick path for silence (e.g. buffering): `every` stops at the first non-zero bin.
+    if (data.every((value) => value === 0)) draw([], canvasRef.current);
     else draw(calculateBarData(data), canvasRef.current);
   }, []);
 
+  // Animate only while the media plays: an idle visualizer costs nothing per frame,
+  // which matters on pages that show many of them (e.g. the dictionary).
   useEffect(() => {
-    let continueRendering = true;
+    if (analyserResources === null) return;
+    const { analyser, dataTarget } = analyserResources;
+    const { mediaElement } = mediaSource;
+    let frame: number | null = null;
     const renderLoop = () => {
-      if (analyserResources === null || continueRendering === false) return;
-      const { analyser: analyzer, dataTarget: data } = analyserResources;
-      analyzer.getByteFrequencyData(data);
-      processFrequencyData(data);
-      requestAnimationFrame(renderLoop);
+      analyser.getByteFrequencyData(dataTarget);
+      processFrequencyData(dataTarget);
+      frame = requestAnimationFrame(renderLoop);
     };
-    renderLoop();
+    const start = () => {
+      if (frame === null) renderLoop();
+    };
+    const stopLoop = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+    };
+    // Clear once so the last frame of bars doesn't stay on screen, then stop.
+    const stop = () => {
+      stopLoop();
+      if (canvasRef.current) draw([], canvasRef.current);
+    };
+    if (!mediaElement.paused) start();
+    mediaElement.addEventListener("play", start);
+    mediaElement.addEventListener("pause", stop);
+    mediaElement.addEventListener("ended", stop);
     return () => {
-      continueRendering = false;
+      stopLoop();
+      mediaElement.removeEventListener("play", start);
+      mediaElement.removeEventListener("pause", stop);
+      mediaElement.removeEventListener("ended", stop);
     };
-  }, [analyserResources, processFrequencyData]);
+  }, [analyserResources, mediaSource, processFrequencyData]);
 
   useLayoutEffect(() => {
     const { width, height } = containerRef.current.getBoundingClientRect();
