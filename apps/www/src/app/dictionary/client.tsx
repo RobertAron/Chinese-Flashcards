@@ -152,7 +152,6 @@ function SearchResults({
               type: "word",
               audioSrc: wordToAudioSource(word.id),
               ...word,
-              emojiChallenge: null,
               meaning: word.canonicalWord?.meaning ?? word.meaning,
             }}
             key={word.id}

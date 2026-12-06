@@ -65,7 +65,6 @@ model Words {
   pinyin            String
   meaning           String
   frequencyRank     Int
-  emojiChallenge    String?
   buildingBlockOnly Boolean       @default(false)
   hskLevel          HskLevel?
   canonicalWordId   Int?

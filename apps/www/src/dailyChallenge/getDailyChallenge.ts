@@ -70,7 +70,6 @@ async function getPhrases(ids: number[]) {
               meaning: true,
               hskLevel: true,
               frequencyRank: true,
-              emojiChallenge: true,
               buildingBlockOnly: true,
               canonicalWord: canonicalWordSelect,
             },
@@ -108,12 +107,11 @@ export const getDailyChallenge = React.cache(async function getDailyChallenge(da
     words: phraseWords
       .filter((word) => leastCommonWordIds.has(word.id))
       .map(
-        ({ id, characters, pinyin, meaning, hskLevel, emojiChallenge, canonicalWord }): WordDefinition => ({
+        ({ id, characters, pinyin, meaning, hskLevel, canonicalWord }): WordDefinition => ({
           id,
           characters,
           pinyin,
           hskLevel,
-          emojiChallenge,
           meaning: canonicalWord?.meaning ?? meaning,
           type: "word",
           audioSrc: wordToAudioSource(id),
@@ -142,7 +140,6 @@ export const getDailyChallenge = React.cache(async function getDailyChallenge(da
           .replaceAll(spacePunctuation, "")
           .trim(),
         audioSrc: phraseToAudioSource(id),
-        emojiChallenge: null,
         imageSrc: phraseToImageSource(id),
       }),
     ),

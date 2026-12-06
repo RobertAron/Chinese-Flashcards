@@ -166,7 +166,6 @@ type DefinitionCore = {
   pinyin: string;
   meaning: string;
   audioSrc: string;
-  emojiChallenge: string | null;
 };
 
 export type CanonicalWordInfo = {
@@ -232,7 +231,6 @@ export const getDrillInfo = React.cache(async function c(params: DrillIdentifier
           .replaceAll(spacePunctuation, "")
           .trim(),
         audioSrc: phraseToAudioSource(ele.id),
-        emojiChallenge: null,
         imageSrc: phraseToImageSource(ele.id),
       }),
     ),

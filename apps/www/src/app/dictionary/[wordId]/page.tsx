@@ -149,7 +149,6 @@ async function WordDetail({ params }: { params: Promise<Record<string, unknown>>
           pinyin: word.pinyin,
           meaning: word.canonicalWord?.meaning ?? word.meaning,
           audioSrc: wordToAudioSource(word.id),
-          emojiChallenge: word.emojiChallenge,
           hskLevel: word.hskLevel,
           canonicalWord: word.canonicalWord,
         }}
@@ -193,7 +192,6 @@ async function WordDetail({ params }: { params: Promise<Record<string, unknown>>
                     meaning: phrase.meaning,
                     audioSrc: phrase.audioSrc,
                     imageSrc: phrase.imageSrc,
-                    emojiChallenge: null,
                     words: [],
                   }}
                 />
