@@ -59,14 +59,14 @@ export function Link({
   const mergedRef = useMemo(() => mergeRefs(incomingRef, ref), [incomingRef]);
   const url = typeof href === "string" ? href : formatUrl(href);
   const prefetchOnIntent = prefetch !== false;
-  const { hoverProps, isHovered } = useHover({});
-  const { pressProps, isPressed } = usePress({
-    ref,
-    onPressStart: () => {
-      if (prefetchOnIntent) router.prefetch(url, { kind: "full" });
-    },
-  });
-  const prefetchKind = prefetch ?? (prefetchOnIntent && (isHovered || isPressed) ? true : "auto");
+  // Prefetch on intent imperatively. Never switch NextLink's `prefetch` prop on hover/press:
+  // that gives NextLink a new ref callback, which detaches and re-attaches our ref and makes
+  // Motion (MotionLink) remount the element mid-animation, freezing it at its `initial` values.
+  const prefetchOnIntentNow = () => {
+    if (prefetchOnIntent) router.prefetch(url, { kind: "full" });
+  };
+  const { hoverProps, isHovered } = useHover({ onHoverStart: prefetchOnIntentNow });
+  const { pressProps, isPressed } = usePress({ ref, onPressStart: prefetchOnIntentNow });
   const onClick = (e: React.MouseEvent) => {
     if (isModifiedEvent(e)) return;
     e.preventDefault();
@@ -93,7 +93,7 @@ export function Link({
       {...props}
       data-pressed={isPressed || undefined}
       data-hovered={isHovered || undefined}
-      prefetch={prefetchKind}
+      prefetch={prefetch ?? "auto"}
       ref={mergedRef}
     >
       {children}
