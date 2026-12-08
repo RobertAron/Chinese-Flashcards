@@ -53,6 +53,9 @@ export function useAudioSourceNode(mediaElementRef: { current: HTMLMediaElement 
     };
   }, [mediaElementRef]);
   const playAudio = useCallback(() => {
+    // Mobile browsers start an AudioContext made outside a user gesture as "suspended", and a
+    // media element routed through it is silent until it resumes. Call this inside the gesture.
+    getAudioContext().resume();
     mediaElementRef.current.currentTime = 0; // Reset playback
     mediaElementRef.current.play(); // Replay audio
   }, [mediaElementRef]);
