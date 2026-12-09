@@ -10,9 +10,8 @@ import { buttonBehaviorClasses } from "vocab-ui/coreClasses";
 import { Kbd } from "vocab-ui/Kbd";
 import { Challenge } from "@/components/challenges/Challenge";
 import { ChallengeTitle } from "@/components/challenges/ChallengeTitle";
-import { useDrillContext } from "@/components/challenges/DrillProvider";
 import { ExitButton } from "@/components/challenges/ExitButton";
-import { useTypingChallenge } from "@/components/challenges/TypingChallengeProvider";
+import { useChallengeCount } from "@/components/challenges/TypingChallengeProvider";
 import { useChallengeStream } from "@/components/challenges/useChallengeStream";
 import { type DailyPart, dailyPartInfo, dailyParts } from "@/dailyChallenge/parts";
 import { useToday } from "@/dailyChallenge/useToday";
@@ -31,14 +30,11 @@ type Stage = "title" | "running" | "complete";
 export function DailyPractice() {
   const { date, part } = useParams<{ date: string; part: DailyPart }>();
   const [progress, completePart, setAnswered] = useDailyChallengeProgress(date);
-  const { typingChallenges, multipleChoiceChallenges, sentenceBuildingChallenges } = useTypingChallenge();
-  const hasQuestions =
-    typingChallenges.length + multipleChoiceChallenges.length + sentenceBuildingChallenges.length > 0;
-  const { wordDefinitions, phraseDefinitions } = useDrillContext();
+  // One pass is one trip through the whole challenge list, so every challenge comes up equally often.
+  const passLength = useChallengeCount();
+  const hasQuestions = passLength > 0;
   const [stage, setStage] = useState<Stage>("title");
   const info = dailyPartInfo[part];
-  const itemCount = part === "words" ? wordDefinitions.length : phraseDefinitions.length;
-  const passLength = itemCount * info.questionsPerItem;
   const itemName = part === "words" ? "word" : "phrase";
   const savedAnswered = progress.answered?.[part] ?? 0;
 
@@ -118,8 +114,8 @@ function DailySession({
     if (nextAnswered >= total) return onComplete();
     setAnswered(nextAnswered);
     onAnswered(nextAnswered);
-    if (!learning) nextProblem();
-    else if (nextAnswered < passLength) nextProblem();
+    if (nextAnswered !== passLength) nextProblem();
+    // The learn pass is done; the mixed stream starts from its first problem, unless that's the one just answered.
     else if (mixedStream.problem.id === problem.id) mixedStream.nextProblem();
   };
   return (

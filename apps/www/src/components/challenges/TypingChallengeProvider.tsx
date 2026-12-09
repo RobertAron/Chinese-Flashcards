@@ -210,4 +210,10 @@ const { Provider: TypingChallengeProvider, useContext: useTypingChallenge } = ez
   },
 );
 
-export { TypingChallengeProvider, useTypingChallenge };
+/** How many challenges there are in total: the length of one trip through the challenge stream. */
+function useChallengeCount() {
+  const { typingChallenges, multipleChoiceChallenges, sentenceBuildingChallenges } = useTypingChallenge();
+  return typingChallenges.length + multipleChoiceChallenges.length + sentenceBuildingChallenges.length;
+}
+
+export { TypingChallengeProvider, useChallengeCount, useTypingChallenge };

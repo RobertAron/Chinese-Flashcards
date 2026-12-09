@@ -3,7 +3,7 @@ import { CheckIcon, ListChecks } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Breadcrumb, BreadcrumbContainer, BreadcrumbEscape } from "@/components/Breadcrumb";
 import { DrillContent } from "@/components/challenges/DrillContent";
-import { useDrillContext } from "@/components/challenges/DrillProvider";
+import { useChallengeCount } from "@/components/challenges/TypingChallengeProvider";
 import { ModeOption } from "@/components/ModeOption";
 import { formatDateKey } from "@/dailyChallenge/date";
 import { type DailyPart, dailyPartInfo, dailyParts } from "@/dailyChallenge/parts";
@@ -15,9 +15,7 @@ export default function DailyPartHome() {
   const info = dailyPartInfo[part];
   const done = progress[part] === true;
   const answered = progress.answered?.[part] ?? 0;
-  const { wordDefinitions, phraseDefinitions } = useDrillContext();
-  const itemCount = part === "words" ? wordDefinitions.length : phraseDefinitions.length;
-  const total = itemCount * info.questionsPerItem * info.passes;
+  const total = useChallengeCount() * info.passes;
   return (
     <>
       <BreadcrumbContainer>

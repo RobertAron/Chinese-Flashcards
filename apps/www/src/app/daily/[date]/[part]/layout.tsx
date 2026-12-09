@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "vocab-ui/Skeleton";
 import { DrillProvider } from "@/components/challenges/DrillProvider";
+import { TypingChallengeProvider } from "@/components/challenges/TypingChallengeProvider";
 import { isDateKey } from "@/dailyChallenge/date";
 import { getDailyChallenge } from "@/dailyChallenge/getDailyChallenge";
 import { isDailyPart } from "@/dailyChallenge/parts";
@@ -44,7 +45,7 @@ async function DailyPartData({
       drillSlug={`daily-${date}-${part}`}
       homeHref={`/daily/${date}/${part}`}
     >
-      {children}
+      <TypingChallengeProvider>{children}</TypingChallengeProvider>
     </DrillProvider>
   );
 }
