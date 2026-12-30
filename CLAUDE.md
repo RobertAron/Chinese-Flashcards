@@ -78,6 +78,14 @@ Drills contain both Words and Phrases for practice sessions.
 - **State management** via Zustand in `src/utils/playerState.ts` - handles user progress with localStorage persistence
 - **API routes** use Hono framework in `/admin/api/[[...route]]/route.dev.ts`
 
+### Cache Components
+`cacheComponents` and `partialPrefetching` are on in `next.config.ts`.
+- Pages and layouts are synchronous shells with no top-level `await`. `"use cache"` + `cacheLife` go on the data functions. Params and data promises are passed into `<Suspense>`-wrapped children.
+- The custom `Link` in `NextNavigationUtils.tsx` must not default `prefetch={false}`. That disables partial prefetching and makes every navigation blocking.
+- Under Cache Components, `generateStaticParams` must return at least one param. `dictionary/[wordId]` returns only the top-frequency word on purpose.
+- Admin `page.dev.tsx` files export `instant = false` on purpose, so dev tools read fresh data.
+- `next dev` maintains an agent-rules block in `apps/www/AGENTS.md`/`CLAUDE.md`. Commit it; don't strip it from diffs.
+
 ### Dev-Only Files
 Files with `.dev.ts` or `.dev.tsx` extensions are only included in development builds (configured in next.config.ts).
 
@@ -99,4 +107,5 @@ import { Kbd } from "vocab-ui/Kbd";
 - Use `cn()` from `vocab-ui/cn` for Tailwind class merging
 - React Server Components by default; use `"use client"` directive only when needed
 - Zod for validation in API routes with `@hono/zod-validator`
+- Never import from one route folder in `src/app/**` into another route or into `src/components`. A component used by one page lives next to it. Once a second place needs it, move it to `src/components` (Next-specific) or `vocab-ui` (no Next dependency) and update the importers.
 - Use `Link` from `@/utils/NextNavigationUtils` instead of `next/link` directly - it integrates with the app's loading state to show a progress bar during navigation
