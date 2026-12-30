@@ -43,6 +43,10 @@ model Phrases {
   id          Int           @id @default(autoincrement())
   meaning     String
   createdAt   DateTime      @default(now())
+  /// R2 object key. Null means the default, phrases/<id>.mp3.
+  audioKey    String?
+  /// R2 object key. Null means the default, phrases/<id>.webp.
+  imageKey    String?
   Drill       Drill[]       @relation("DrillToPhrases")
   Words       Words[]       @relation("PhrasesToWords")
   PhraseWords PhraseWords[]
@@ -67,6 +71,8 @@ model Words {
   frequencyRank     Int
   buildingBlockOnly Boolean       @default(false)
   hskLevel          HskLevel?
+  /// R2 object key. Null means the default, words/<id>.mp3.
+  audioKey          String?
   canonicalWordId   Int?
   canonicalWord     Words?        @relation("WordVariants", fields: [canonicalWordId], references: [id])
   variants          Words[]       @relation("WordVariants")

@@ -70,6 +70,8 @@ SQLite database at `apps/db/local.db` with these core models:
 
 Drills contain both Words and Phrases for practice sessions.
 
+Media lives on R2. `Words.audioKey`, `Phrases.audioKey` and `Phrases.imageKey` hold R2 object keys. Null means the default path from the ID (`words/<id>.mp3`, `phrases/<id>.mp3`, `phrases/<id>.webp`). Build URLs with the helpers in `apps/www/src/utils/idToAudioSource.ts`.
+
 `Words.pinyin` is written the way it's typed on a pinyin keyboard, not as dictionary pinyin. Syllables are joined with no spaces, even in names (小黑 → `Xiǎohēi`). Erhua words spell out the 儿 syllable (哪儿 → `nǎér`, 那儿 → `nàēr`). These are intentional, so don't "correct" them.
 
 ### www App Structure

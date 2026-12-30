@@ -57,6 +57,8 @@ async function getWord(wordId: number) {
             select: {
               id: true,
               meaning: true,
+              audioKey: true,
+              imageKey: true,
               PhraseWords: {
                 orderBy: { order: "asc" },
                 select: {
@@ -118,8 +120,8 @@ async function WordDetail({ params }: { params: Promise<Record<string, unknown>>
           .join(" ")
           .replace(spacePunctuation, ""),
         pinyin: phrase.PhraseWords.map(({ word }) => word.pinyin).join(" "),
-        audioSrc: phraseToAudioSource(phrase.id),
-        imageSrc: phraseToImageSource(phrase.id),
+        audioSrc: phraseToAudioSource(phrase),
+        imageSrc: phraseToImageSource(phrase),
       };
     }),
     (phrase) => phrase.id,
@@ -148,7 +150,7 @@ async function WordDetail({ params }: { params: Promise<Record<string, unknown>>
           characters: word.characters,
           pinyin: word.pinyin,
           meaning: word.canonicalWord?.meaning ?? word.meaning,
-          audioSrc: wordToAudioSource(word.id),
+          audioSrc: wordToAudioSource(word),
           hskLevel: word.hskLevel,
           canonicalWord: word.canonicalWord,
         }}

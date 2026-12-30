@@ -7,12 +7,17 @@ function getUrl() {
   return "https://pub-e683ff6c0a5345b8af9cb2df0fbc7e43.r2.dev";
 }
 
-export function wordToAudioSource(id: number) {
-  return `${getUrl()}/words/${id}.mp3`;
+type AudioResource = { id: number; audioKey: string | null };
+type ImageResource = { id: number; imageKey: string | null };
+
+export const phraseAudioKey = ({ id, audioKey }: AudioResource) => audioKey ?? `phrases/${id}.mp3`;
+
+export function wordToAudioSource({ id, audioKey }: AudioResource) {
+  return `${getUrl()}/${audioKey ?? `words/${id}.mp3`}`;
 }
-export function phraseToAudioSource(id: number) {
-  return `${getUrl()}/phrases/${id}.mp3`;
+export function phraseToAudioSource(phrase: AudioResource) {
+  return `${getUrl()}/${phraseAudioKey(phrase)}`;
 }
-export function phraseToImageSource(id: number) {
-  return `${getUrl()}/phrases/${id}.webp`;
+export function phraseToImageSource({ id, imageKey }: ImageResource) {
+  return `${getUrl()}/${imageKey ?? `phrases/${id}.webp`}`;
 }

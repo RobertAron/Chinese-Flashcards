@@ -59,6 +59,8 @@ async function getPhrases(ids: number[]) {
     select: {
       id: true,
       meaning: true,
+      audioKey: true,
+      imageKey: true,
       PhraseWords: {
         orderBy: { order: "asc" },
         select: {
@@ -71,6 +73,7 @@ async function getPhrases(ids: number[]) {
               hskLevel: true,
               frequencyRank: true,
               buildingBlockOnly: true,
+              audioKey: true,
               canonicalWord: canonicalWordSelect,
             },
           },
@@ -107,19 +110,19 @@ export const getDailyChallenge = React.cache(async function getDailyChallenge(da
     words: phraseWords
       .filter((word) => leastCommonWordIds.has(word.id))
       .map(
-        ({ id, characters, pinyin, meaning, hskLevel, canonicalWord }): WordDefinition => ({
+        ({ id, characters, pinyin, meaning, hskLevel, audioKey, canonicalWord }): WordDefinition => ({
           id,
           characters,
           pinyin,
           hskLevel,
           meaning: canonicalWord?.meaning ?? meaning,
           type: "word",
-          audioSrc: wordToAudioSource(id),
+          audioSrc: wordToAudioSource({ id, audioKey }),
           canonicalWord: canonicalWord ?? null,
         }),
       ),
     phrases: selectedPhrases.map(
-      ({ PhraseWords, id, meaning }): PhraseDefinition => ({
+      ({ PhraseWords, id, meaning, audioKey, imageKey }): PhraseDefinition => ({
         id,
         meaning,
         type: "phrase",
@@ -139,8 +142,8 @@ export const getDailyChallenge = React.cache(async function getDailyChallenge(da
           .join(" ")
           .replaceAll(spacePunctuation, "")
           .trim(),
-        audioSrc: phraseToAudioSource(id),
-        imageSrc: phraseToImageSource(id),
+        audioSrc: phraseToAudioSource({ id, audioKey }),
+        imageSrc: phraseToImageSource({ id, imageKey }),
       }),
     ),
   };

@@ -213,7 +213,7 @@ Set `course` in `project.json` first:
 ### What it writes
 
 - **`Phrases` and `PhraseWords`** in `apps/db/local.db`: one row per approved phrase, with its `meaning` and `words` (punctuation included, as in the study app). `review.db`'s `study_phrases` table remembers each phrase's study-app id, so re-running updates the same rows.
-- **Media on R2:** `phrases/<study id>.mp3` (the clip, cut to the trim with short fades, like the study app's admin trim) and `phrases/<study id>.webp` (the square crop, 768×768, WebP quality 75). Rendered files go to `work/import/`. Media is uploaded again only when a phrase's trim, frame or crop changed since the last upload.
+- **Media on R2:** `phrases/<study id>.mp3` (the clip, cut to the trim with short fades, like the study app's admin trim) and `phrases/<study id>.webp` (the square crop, 768×768, WebP quality 75). Rendered files go to `work/import/`. Media is uploaded again only when a phrase's trim, frame or crop changed since the last upload. A phrase whose `audioKey` or `imageKey` is set in the study app keeps playing or showing that file instead.
 - **Two courses, laid out like the first film's:**
   - `<slug>` holds the HSK 1 phrases (levels 0–1) in film order: lessons ("Part N · start–end") of 5 scenes of 4 phrases. Each "Scenes K" drill comes after a "Words for Scenes K" drill with its HSK 1 words the course hasn't taught yet (counted-as-HSK-1 words included; names, interjections and punctuation never).
   - `<slug>-advanced` holds everything else, level by level ("HSK 2 · Part N" … "HSK 7–9", "Off the HSK list" as `<slug>-extra-N`): lessons of 5 scenes of 5 phrases, each starting with "Learn the Words" for the words at its own level the course hasn't taught yet.

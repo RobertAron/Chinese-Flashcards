@@ -23,6 +23,8 @@ const getLessons = () =>
             select: {
               id: true,
               meaning: true,
+              audioKey: true,
+              imageKey: true,
               PhraseWords: { orderBy: { order: "asc" }, select: { word: { select: { characters: true } } } },
             },
           },

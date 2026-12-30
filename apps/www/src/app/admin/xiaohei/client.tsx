@@ -113,7 +113,7 @@ function PhraseCard({ phrase, onDeleted }: { phrase: ReviewPhrase; onDeleted: ()
   const { trigger: resetAudio, isMutating: isResetting } = useResetPhraseAudio();
 
   const text = phrase.PhraseWords.map(({ word }) => word.characters).join("");
-  const audioSource = `${phraseToAudioSource(phrase.id)}${version === 0 ? "" : `?v=${version}`}`;
+  const audioSource = `${phraseToAudioSource(phrase)}${version === 0 ? "" : `?v=${version}`}`;
   const isBusy = isDeleting || isTrimming || isResetting;
 
   const playRange = (from: number, to: number | null) => {
@@ -159,7 +159,7 @@ function PhraseCard({ phrase, onDeleted }: { phrase: ReviewPhrase; onDeleted: ()
     <article className="flex flex-col gap-2 rounded-sm border border-black bg-white p-2 shadow-md">
       <div className="flex gap-3">
         <img
-          src={phraseToImageSource(phrase.id)}
+          src={phraseToImageSource(phrase)}
           alt=""
           width={128}
           height={128}

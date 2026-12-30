@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { handle } from "hono/vercel";
 import z from "zod";
 import { getPrismaClient } from "@/utils/getPrismaClient";
+import { phraseAudioKey } from "@/utils/idToAudioSource";
 
 const r2 = new S3Client({
   accessKeyId: process.env.ACCESS_KEY_ID,
@@ -11,12 +12,21 @@ const r2 = new S3Client({
   endpoint: process.env.CF_R2_ENDPOINT,
 });
 
+const getAudioKey = async (id: number) =>
+  phraseAudioKey(
+    await getPrismaClient().phrases.findUniqueOrThrow({
+      where: { id },
+      select: { id: true, audioKey: true },
+    }),
+  );
+
 // Dev-only endpoints for the Xiaohei review page: delete a phrase, trim its audio, restore the original.
 const app = new Hono()
   .basePath("/admin/xiaohei/api")
   .delete("/phrases/:id", zValidator("param", z.object({ id: z.coerce.number().int() })), async (c) => {
     const { id } = c.req.valid("param");
-    // PhraseWords and drill links cascade with the phrase.
+    // PhraseWords and drill links cascade with the phrase. Files behind audioKey/imageKey are kept, since
+    // other rows can point at them too.
     await getPrismaClient().phrases.delete({ where: { id } });
     await Promise.all([
       r2.delete(`phrases/${id}.mp3`),
@@ -37,7 +47,8 @@ const app = new Hono()
     async (c) => {
       const { id } = c.req.valid("param");
       const { start, end } = c.req.valid("json");
-      const current = await r2.file(`phrases/${id}.mp3`).arrayBuffer();
+      const audioKey = await getAudioKey(id);
+      const current = await r2.file(audioKey).arrayBuffer();
       // Keep the first version so a bad trim can be undone with /reset.
       const original = r2.file(`phrases-original/${id}.mp3`);
       if (!(await original.exists())) await original.write(current);
@@ -76,7 +87,7 @@ const app = new Hono()
       ]);
       if (exitCode !== 0 || trimmed.byteLength === 0)
         return c.text(errors || "ffmpeg failed", { status: 500 });
-      await r2.write(`phrases/${id}.mp3`, trimmed, { type: "audio/mpeg" });
+      await r2.write(audioKey, trimmed, { type: "audio/mpeg" });
       return c.json({ message: "OK" });
     },
   )
@@ -87,7 +98,7 @@ const app = new Hono()
       const { id } = c.req.valid("param");
       const original = r2.file(`phrases-original/${id}.mp3`);
       if (!(await original.exists())) return c.text("Nothing to reset", { status: 404 });
-      await r2.write(`phrases/${id}.mp3`, await original.arrayBuffer(), { type: "audio/mpeg" });
+      await r2.write(await getAudioKey(id), await original.arrayBuffer(), { type: "audio/mpeg" });
       await original.delete();
       return c.json({ message: "OK" });
     },

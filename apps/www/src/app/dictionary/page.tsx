@@ -19,6 +19,7 @@ async function getWords(): Promise<WordTuple[]> {
       pinyin: true,
       meaning: true,
       hskLevel: true,
+      audioKey: true,
       canonicalWord: {
         select: {
           id: true,

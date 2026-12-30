@@ -11,8 +11,9 @@ export type WordTuple = readonly [
   pinyin: string,
   meaning: string,
   hskLevel: HskLevel | null,
-  // Almost no word has a canonical word, so it's left off rather than sent as `null`.
-  canonicalWord?: readonly [id: number, characters: string, meaning: string],
+  // Almost no word has a canonical word or its own audio key, so they're left off when both are missing.
+  canonicalWord?: readonly [id: number, characters: string, meaning: string] | null,
+  audioKey?: string | null,
 ];
 
 type TupleWord = {
@@ -21,6 +22,7 @@ type TupleWord = {
   pinyin: string;
   meaning: string;
   hskLevel: HskLevel | null;
+  audioKey: string | null;
   canonicalWord: { id: number; characters: string; meaning: string } | null;
 };
 
@@ -30,9 +32,10 @@ export const wordToTuple = ({
   pinyin,
   meaning,
   hskLevel,
+  audioKey,
   canonicalWord,
 }: TupleWord): WordTuple =>
-  canonicalWord === null
+  canonicalWord === null && audioKey === null
     ? [id, characters, pinyin, meaning, hskLevel]
     : [
         id,
@@ -40,12 +43,13 @@ export const wordToTuple = ({
         pinyin,
         meaning,
         hskLevel,
-        [canonicalWord.id, canonicalWord.characters, canonicalWord.meaning],
+        canonicalWord && [canonicalWord.id, canonicalWord.characters, canonicalWord.meaning],
+        audioKey,
       ];
 
 /** `frequencyOrder` is the tuple's position: the server sends words most frequent first. */
 export const wordFromTuple = (
-  [id, characters, pinyin, meaning, hskLevel, canonicalWord]: WordTuple,
+  [id, characters, pinyin, meaning, hskLevel, canonicalWord, audioKey]: WordTuple,
   frequencyOrder: number,
 ): TupleWord & { frequencyOrder: number } => ({
   id,
@@ -54,8 +58,9 @@ export const wordFromTuple = (
   meaning,
   hskLevel,
   frequencyOrder,
+  audioKey: audioKey ?? null,
   canonicalWord:
-    canonicalWord === undefined
+    canonicalWord == null
       ? null
       : { id: canonicalWord[0], characters: canonicalWord[1], meaning: canonicalWord[2] },
 });

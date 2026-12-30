@@ -150,7 +150,7 @@ function SearchResults({
             className="grow-0"
             word={{
               type: "word",
-              audioSrc: wordToAudioSource(word.id),
+              audioSrc: wordToAudioSource(word),
               ...word,
               meaning: word.canonicalWord?.meaning ?? word.meaning,
             }}

@@ -42,6 +42,8 @@ async function getAllWordsInLesson(lessonSlug: string) {
             select: {
               id: true,
               meaning: true,
+              audioKey: true,
+              imageKey: true,
               PhraseWords: {
                 orderBy: {
                   order: "asc",
@@ -120,6 +122,8 @@ async function getAllWordsInDrill(drillSlug: string) {
         select: {
           id: true,
           meaning: true,
+          audioKey: true,
+          imageKey: true,
           PhraseWords: {
             orderBy: {
               order: "asc",
@@ -202,16 +206,16 @@ export const getDrillInfo = React.cache(async function c(params: DrillIdentifier
   return {
     ...data,
     words: data.words.map(
-      (ele): WordDefinition => ({
+      ({ audioKey, ...ele }): WordDefinition => ({
         ...ele,
         meaning: ele.canonicalWord?.meaning ?? ele.meaning,
         type: "word" as const,
-        audioSrc: wordToAudioSource(ele.id),
+        audioSrc: wordToAudioSource({ id: ele.id, audioKey }),
         canonicalWord: ele.canonicalWord ?? null,
       }),
     ),
     phrases: data.phrases.map(
-      ({ PhraseWords, ...ele }): PhraseDefinition => ({
+      ({ PhraseWords, audioKey, imageKey, ...ele }): PhraseDefinition => ({
         ...ele,
         type: "phrase" as const,
         words: PhraseWords.map(({ word }) => ({
@@ -230,8 +234,8 @@ export const getDrillInfo = React.cache(async function c(params: DrillIdentifier
           .join(" ")
           .replaceAll(spacePunctuation, "")
           .trim(),
-        audioSrc: phraseToAudioSource(ele.id),
-        imageSrc: phraseToImageSource(ele.id),
+        audioSrc: phraseToAudioSource({ id: ele.id, audioKey }),
+        imageSrc: phraseToImageSource({ id: ele.id, imageKey }),
       }),
     ),
   };
